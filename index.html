@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bridge4Change – Mindful Living Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#1E3048; --navy-lt:#2A4060; --gold:#C9A227; --gold-lt:#E5BC45;
+  --cream:#F8F5EF; --white:#FDFCFA; --slate:#4A6080; --slate-lt:#6B88A8;
+  --red:#C0392B; --green:#2E7D52; --border:#D6CCB8; --shadow:rgba(30,48,72,0.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--navy);}
+
+/* BG */
+body::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 600px 400px at 10% 0%,rgba(201,162,39,.07) 0%,transparent 70%),
+             radial-gradient(ellipse 500px 500px at 90% 100%,rgba(30,48,72,.06) 0%,transparent 70%);
+  pointer-events:none;z-index:0;}
+
+/* ── SCREENS ── */
+.screen{
+  position:fixed;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  z-index:10;padding:16px;overflow-y:auto;
+  transition:opacity .5s ease,transform .5s ease;
+}
+.screen.hidden{opacity:0;pointer-events:none;transform:translateY(16px);}
+
+/* ── LOADING ── */
+#loadingScreen{background:var(--navy);}
+.load-logo{width:140px;margin-bottom:24px;animation:breathe 2s ease-in-out infinite;}
+@keyframes breathe{0%,100%{opacity:.7;transform:scale(.97)}50%{opacity:1;transform:scale(1)}}
+.load-text{color:var(--gold);font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px;}
+.load-bar{width:180px;height:3px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;}
+.load-fill{height:100%;background:var(--gold);border-radius:99px;animation:loadSlide 2s ease-in-out infinite;}
+@keyframes loadSlide{0%{width:0%}60%{width:90%}100%{width:100%}}
+
+/* ── CARD ── */
+.card{background:var(--white);border-radius:20px;box-shadow:0 8px 40px var(--shadow),0 1px 0 var(--border);position:relative;overflow:hidden;}
+.card-stripe{position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--navy),var(--gold),var(--navy));}
+
+/* ══════════════════════════════════════════
+   INTRO — REDESIGNED
+   Left col: branding + stats
+   Right col: form
+══════════════════════════════════════════ */
+#introScreen{align-items:center;justify-content:center;}
+
+.intro-shell{
+  width:100%;max-width:860px;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:0;border-radius:22px;
+  overflow:hidden;
+  box-shadow:0 16px 60px rgba(30,48,72,0.18);
+}
+
+/* LEFT PANEL */
+.intro-left{
+  background:linear-gradient(160deg,var(--navy) 0%,var(--navy-lt) 100%);
+  padding:44px 40px;
+  display:flex;flex-direction:column;
+  justify-content:space-between;
+  position:relative;overflow:hidden;
+}
+.intro-left::before{
+  content:'';position:absolute;bottom:-60px;right:-60px;
+  width:220px;height:220px;border-radius:50%;
+  background:rgba(201,162,39,.08);
+}
+.intro-left::after{
+  content:'';position:absolute;top:-40px;left:-40px;
+  width:150px;height:150px;border-radius:50%;
+  background:rgba(255,255,255,.04);
+}
+.il-logo{height:62px;margin-bottom:28px;filter:brightness(1.1);}
+.il-tag{font-size:10px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.16em;margin-bottom:10px;}
+.il-title{font-family:'Libre Baskerville',serif;font-size:30px;font-weight:700;color:#fff;line-height:1.25;margin-bottom:14px;}
+.il-title em{color:var(--gold-lt);font-style:normal;}
+.il-desc{font-size:13px;color:rgba(255,255,255,.7);line-height:1.7;margin-bottom:32px;}
+
+.il-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.stat-pill{
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;padding:12px 14px;
+}
+.stat-num{font-family:'Libre Baskerville',serif;font-size:22px;font-weight:700;color:var(--gold-lt);}
+.stat-lbl{font-size:11px;color:rgba(255,255,255,.55);margin-top:2px;}
+
+/* RIGHT PANEL – the form */
+.intro-right{
+  background:var(--white);
+  padding:44px 40px;
+  display:flex;flex-direction:column;
+  justify-content:center;
+}
+.ir-heading{font-family:'Libre Baskerville',serif;font-size:22px;font-weight:700;color:var(--navy);margin-bottom:6px;}
+.ir-sub{font-size:13px;color:var(--slate);margin-bottom:28px;}
+
+.form-group{margin-bottom:14px;}
+.form-group label{display:block;font-size:11px;font-weight:800;color:var(--slate);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;}
+.form-group input{
+  width:100%;padding:11px 14px;
+  border:1.5px solid var(--border);border-radius:10px;
+  font-family:'Nunito',sans-serif;font-size:14px;color:var(--navy);
+  background:var(--cream);outline:none;
+  transition:border-color .2s,box-shadow .2s;
+  -webkit-appearance:none;
+}
+.form-group input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(30,48,72,.08);background:#fff;}
+.error-msg{font-size:12px;color:var(--red);margin-top:4px;display:none;}
+
+.btn-start{
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,var(--navy),var(--navy-lt));
+  color:#fff;border:none;border-radius:12px;
+  font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;
+  cursor:pointer;margin-top:6px;letter-spacing:.02em;
+  transition:transform .2s,box-shadow .2s;
+  -webkit-appearance:none;
+}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(30,48,72,.3);}
+.btn-start::after{content:' →';}
+
+/* ── QUIZ SCREEN ── */
+#quizScreen{justify-content:flex-start;padding-top:20px;}
+.quiz-wrap{width:100%;max-width:640px;}
+
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.q-counter-txt{font-size:12px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.07em;}
+.right-badges{display:flex;align-items:center;gap:8px;}
+.score-badge{background:var(--navy);color:var(--gold-lt);padding:5px 14px;border-radius:99px;font-size:13px;font-weight:700;}
+
+/* Timer */
+.timer-wrap{display:flex;align-items:center;gap:6px;}
+.timer-ring{position:relative;width:36px;height:36px;}
+.timer-ring svg{transform:rotate(-90deg);}
+.timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--navy);}
+.timer-ring.warning .timer-num{color:var(--red);}
+.timer-ring.warning #timerArc{stroke:var(--red);}
+
+.progress-track{height:5px;background:var(--border);border-radius:99px;margin-bottom:16px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--navy),var(--gold));border-radius:99px;transition:width .7s cubic-bezier(.4,0,.2,1);}
+
+.question-card{padding:30px 36px;}
+.q-cat{font-size:10px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.14em;margin-bottom:12px;}
+
+/* Multi-select hint */
+.q-type-hint{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:700;color:var(--slate-lt);
+  background:rgba(74,96,128,.08);border-radius:99px;
+  padding:3px 10px;margin-bottom:12px;
+}
+.q-type-hint.multi{color:#6B3FA0;background:rgba(107,63,160,.08);}
+
+.q-text{font-family:'Libre Baskerville',serif;font-size:20px;font-weight:700;color:var(--navy);line-height:1.45;margin-bottom:22px;}
+
+.options-list{display:flex;flex-direction:column;gap:9px;}
+.option-btn{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 16px;border:1.5px solid var(--border);border-radius:12px;
+  background:var(--cream);cursor:pointer;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:600;color:var(--navy);
+  text-align:left;transition:all .2s;position:relative;overflow:hidden;
+  -webkit-appearance:none;
+}
+.option-btn:hover:not(:disabled){border-color:var(--navy);background:rgba(30,48,72,.04);transform:translateX(3px);}
+.opt-label{
+  min-width:30px;height:30px;border-radius:8px;
+  background:var(--border);display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:12px;color:var(--navy);flex-shrink:0;transition:all .2s;
+}
+/* Multi-select checkbox look */
+.opt-check{
+  min-width:20px;height:20px;border-radius:5px;
+  border:2px solid var(--border);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;margin-left:auto;
+}
+.option-btn.selected .opt-check{background:var(--slate);border-color:var(--slate);}
+.option-btn.selected .opt-check::after{content:'✓';font-size:11px;color:white;font-weight:800;}
+.option-btn.selected{border-color:var(--slate);background:rgba(74,96,128,.07);}
+
+.option-btn.correct{border-color:var(--green);background:rgba(46,125,82,.07);}
+.option-btn.correct .opt-label,.option-btn.correct .opt-check{background:var(--green);border-color:var(--green);}
+.option-btn.correct .opt-check::after{content:'✓';font-size:11px;color:white;font-weight:800;}
+.option-btn.wrong{border-color:var(--red);background:rgba(192,57,43,.06);}
+.option-btn.wrong .opt-label,.option-btn.wrong .opt-check{background:var(--red);border-color:var(--red);}
+.option-btn.wrong .opt-check::after{content:'✗';font-size:11px;color:white;font-weight:800;}
+.option-btn:disabled{cursor:default;}
+
+/* Submit button for multi */
+.btn-submit-multi{
+  width:100%;padding:13px;margin-top:12px;
+  background:linear-gradient(135deg,var(--navy),var(--navy-lt));
+  color:#fff;border:none;border-radius:12px;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;
+  cursor:pointer;transition:transform .2s,box-shadow .2s;
+  display:none;
+}
+.btn-submit-multi:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(30,48,72,.3);}
+
+/* ── FEEDBACK PANEL ── */
+.feedback-wrap{
+  position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;
+  z-index:50;pointer-events:none;padding:16px;
+}
+.feedback-panel{
+  background:white;border-radius:20px;padding:24px 28px;
+  max-width:640px;width:100%;
+  box-shadow:0 -4px 60px rgba(30,48,72,.18);
+  pointer-events:all;
+  transform:translateY(120%);transition:transform .45s cubic-bezier(.34,1.4,.64,1);
+  border-top:4px solid transparent;
+}
+.feedback-panel.show{transform:translateY(0);}
+.feedback-panel.correct-panel{border-top-color:var(--green);}
+.feedback-panel.wrong-panel{border-top-color:var(--red);}
+.feedback-panel.partial-panel{border-top-color:var(--gold);}
+
+.fb-status{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.fb-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.fb-icon.c{background:rgba(46,125,82,.12);}
+.fb-icon.w{background:rgba(192,57,43,.10);}
+.fb-icon.p{background:rgba(201,162,39,.12);}
+.fb-title{font-family:'Libre Baskerville',serif;font-size:17px;font-weight:700;}
+.fb-title.c{color:var(--green);}
+.fb-title.w{color:var(--red);}
+.fb-title.p{color:var(--gold);}
+.fb-correct-row{margin-bottom:10px;}
+.fb-correct-label{font-size:10px;font-weight:700;color:var(--slate);text-transform:uppercase;letter-spacing:.07em;}
+.fb-correct-text{font-size:13px;font-weight:700;color:var(--navy);margin-top:3px;}
+
+.dyk-box{
+  background:linear-gradient(135deg,rgba(201,162,39,.08),rgba(30,48,72,.04));
+  border-left:3px solid var(--gold);border-radius:10px;
+  padding:12px 16px;margin-bottom:16px;
+}
+.dyk-label{font-size:10px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:.12em;margin-bottom:5px;}
+.dyk-text{font-size:13px;color:var(--navy);line-height:1.65;}
+.btn-next{
+  width:100%;padding:13px;
+  background:linear-gradient(135deg,var(--navy),var(--navy-lt));
+  color:#fff;border:none;border-radius:11px;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;
+  cursor:pointer;transition:transform .2s,box-shadow .2s;
+}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(30,48,72,.3);}
+
+/* ── CERTIFICATE ── */
+#certScreen{padding:16px;overflow-y:auto;}
+.cert-outer{width:100%;max-width:640px;padding:4px 0;}
+.cert-card{padding:44px 40px;text-align:center;}
+.cert-logo{height:64px;margin-bottom:14px;}
+.cert-presents{font-size:10px;font-weight:700;color:var(--slate-lt);text-transform:uppercase;letter-spacing:.14em;margin-bottom:5px;}
+.cert-award-title{font-family:'Libre Baskerville',serif;font-size:14px;font-style:italic;color:var(--slate);margin-bottom:16px;}
+.cert-certify{font-size:12px;color:#aaa;margin-bottom:5px;}
+.cert-name{font-family:'Libre Baskerville',serif;font-size:36px;font-weight:700;color:var(--navy);margin-bottom:12px;line-height:1.1;}
+.cert-body{font-size:13px;color:var(--slate);line-height:1.7;max-width:420px;margin:0 auto 20px;}
+.ring-wrap{position:relative;width:110px;height:110px;margin:0 auto 18px;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-num{font-family:'Libre Baskerville',serif;font-size:26px;font-weight:700;color:var(--navy);}
+.ring-lbl{font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.05em;}
+.cert-score-strip{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;padding:10px 24px;border-radius:99px;margin-bottom:10px;font-size:14px;font-weight:700;}
+.cert-score-num{font-family:'Libre Baskerville',serif;font-size:24px;font-weight:700;color:var(--gold-lt);}
+.cert-date{font-size:11px;color:#bbb;margin-bottom:22px;}
+.cert-divider{display:flex;align-items:center;gap:10px;margin:16px 0;}
+.cert-divider::before,.cert-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.cert-divider span{font-size:16px;}
+.cert-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.btn-dl{padding:12px 24px;border-radius:11px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .2s;}
+.btn-dl.primary{background:linear-gradient(135deg,var(--navy),var(--navy-lt));color:#fff;}
+.btn-dl.primary:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(30,48,72,.3);}
+.btn-dl.outline{background:#fff;color:var(--navy);border:1.5px solid var(--border);}
+.btn-dl.outline:hover{border-color:var(--navy);}
+
+/* ── ERROR ── */
+.error-card{padding:40px 36px;max-width:480px;width:100%;text-align:center;}
+.error-icon{font-size:44px;margin-bottom:14px;}
+.error-title{font-family:'Libre Baskerville',serif;font-size:22px;font-weight:700;color:var(--navy);margin-bottom:10px;}
+.error-detail{font-size:13px;color:var(--slate);line-height:1.6;margin-bottom:20px;}
+.error-steps{text-align:left;background:var(--cream);border-radius:10px;padding:14px 18px;margin-bottom:20px;}
+.error-steps li{font-size:12px;color:var(--navy);line-height:1.8;margin-left:14px;}
+.btn-retry{width:100%;max-width:180px;padding:13px;background:linear-gradient(135deg,var(--navy),var(--navy-lt));color:#fff;border:none;border-radius:11px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin:0 auto;display:block;}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:16px;right:16px;z-index:999;background:var(--navy);color:#fff;padding:9px 16px;border-radius:99px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:7px;transform:translateY(-70px);transition:transform .35s;}
+.toast.show{transform:translateY(0);}
+.toast-dot{width:7px;height:7px;border-radius:50%;background:var(--gold-lt);animation:tdot 1s ease-in-out infinite;}
+@keyframes tdot{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+
+/* ── PARTICLES ── */
+.particle{position:fixed;pointer-events:none;z-index:200;font-size:17px;animation:pfly .9s ease-out forwards;}
+@keyframes pfly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0}}
+.confetti-piece{position:fixed;pointer-events:none;z-index:200;border-radius:2px;animation:cfall linear forwards;}
+@keyframes cfall{0%{transform:translateY(-30px) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:680px){
+  .intro-shell{grid-template-columns:1fr;}
+  .intro-left{padding:32px 28px;}
+  .il-title{font-size:24px;}
+  .intro-right{padding:32px 28px;}
+  .question-card{padding:22px 20px;}
+  .q-text{font-size:17px;}
+  .cert-card{padding:32px 22px;}
+  .cert-name{font-size:26px;}
+}
+@media(max-width:400px){
+  .intro-left{padding:24px 20px;}
+  .intro-right{padding:24px 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ADMIN CONFIG -->
+<script>
+const CONFIG = { SCRIPT_URL: "https://script.google.com/macros/s/AKfycbw4dxeJ57-jVdkXCsKXbbE6bHZgMtPOF4ACowqfMch7L0PizTyeGA1vi_Or6CjdTW6O/exec" };
+</script>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><div class="toast-dot"></div><span id="toastMsg">Saving…</span></div>
+
+<!-- ── LOADING ── -->
+<div class="screen" id="loadingScreen">
+  <img class="load-logo" src="bridge4change-logo.PNG">
+  <div class="load-text">Loading Quiz…</div>
+  <div class="load-bar"><div class="load-fill"></div></div>
+</div>
+
+<!-- ── ERROR ── -->
+<div class="screen hidden" id="errorScreen">
+  <div class="card error-card">
+    <div class="card-stripe"></div>
+    <div class="error-icon">⚠️</div>
+    <div class="error-title">Could not load quiz</div>
+    <div class="error-detail" id="errorDetail">Could not fetch questions from Google Sheets.</div>
+    <ol class="error-steps">
+      <li>Set your Google Apps Script URL in CONFIG.SCRIPT_URL</li>
+      <li>Deploy as Web App — Execute as: Me, Access: Anyone</li>
+      <li>Ensure the "Questions" sheet has the correct columns</li>
+    </ol>
+    <button class="btn-retry" onclick="location.reload()">↺ Retry</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     ── INTRO (redesigned) ──
+══════════════════════════ -->
+<div class="screen hidden" id="introScreen">
+  <div class="intro-shell">
+
+    <!-- LEFT: brand + stats -->
+    <div class="intro-left">
+      <div>
+        <img class="il-logo" src="bridge4change-logo.PNG">
+        <h1 class="il-title" id="ilTitle">Mindful Living <em>Quiz</em></h1>
+        <p class="il-desc" id="ilDesc">Test your knowledge of sustainable living — water, energy, food, travel & more. Answer every question and earn your certificate!</p>
+      </div>
+      <div class="il-stats" id="ilStats">
+        <div class="stat-pill"><div class="stat-num" id="statQs">–</div><div class="stat-lbl">Questions</div></div>
+        <div class="stat-pill"><div class="stat-num" id="statPts">–</div><div class="stat-lbl">Total Points</div></div>
+        <div class="stat-pill"><div class="stat-num" id="statTimer">–s</div><div class="stat-lbl">Per Question</div></div>
+        <div class="stat-pill"><div class="stat-num">🏆</div><div class="stat-lbl">Certificate</div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: registration form -->
+    <div class="intro-right">
+      <div class="ir-heading">Register to Begin</div>
+      <div class="ir-sub">Fill in your details to start the quiz and receive your certificate.</div>
+
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="userName" placeholder="e.g. Priya Sharma" autocomplete="name">
+        <div class="error-msg" id="errName">Please enter your name</div>
+      </div>
+      <div class="form-group">
+        <label>Email Address *</label>
+        <input type="email" id="userEmail" placeholder="your@email.com" autocomplete="email">
+        <div class="error-msg" id="errEmail">Please enter a valid email</div>
+      </div>
+      <div class="form-group">
+        <label>Institution / Organization *</label>
+        <input type="text" id="userInstitution" placeholder="e.g. IIT Bombay" autocomplete="organization">
+        <div class="error-msg" id="errInst">Please enter your institution</div>
+      </div>
+
+      <button class="btn-start" onclick="startQuiz()">Start the Quiz</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── QUIZ ── -->
+<div class="screen hidden" id="quizScreen">
+  <div class="quiz-wrap">
+
+    <div class="top-bar">
+      <div class="q-counter-txt" id="qCounter">Question 1 of 10</div>
+      <div class="right-badges">
+        <!-- Timer ring -->
+        <div class="timer-wrap">
+          <div class="timer-ring" id="timerRing">
+            <svg width="36" height="36" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" r="15" fill="none" stroke="#E8E0D0" stroke-width="3"/>
+              <circle cx="18" cy="18" r="15" fill="none" stroke="#1E3048" stroke-width="3"
+                stroke-linecap="round" stroke-dasharray="94.2" id="timerArc" stroke-dashoffset="0"/>
+            </svg>
+            <div class="timer-num" id="timerNum">30</div>
+          </div>
+        </div>
+        <div class="score-badge">🌟 <span id="liveScore">0</span> pts</div>
+      </div>
+    </div>
+
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+
+    <div class="card question-card">
+      <div class="card-stripe"></div>
+      <div class="q-cat" id="qCat">Category</div>
+      <div class="q-type-hint" id="qTypeHint">Single correct answer</div>
+      <div class="q-text" id="qText">Loading…</div>
+      <div class="options-list" id="optionsList"></div>
+      <button class="btn-submit-multi" id="btnSubmitMulti" onclick="submitMulti()">Submit Answer →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── CERTIFICATE ── -->
+<div class="screen hidden" id="certScreen">
+  <div class="cert-outer">
+    <div class="card cert-card">
+      <div class="card-stripe"></div>
+      <img class="cert-logo" src="bridge4change-logo.PNG">
+      <div class="cert-presents">Bridge4Change</div>
+      <div class="cert-award-title">Certificate of Completion</div>
+      <div class="cert-certify">This certifies that</div>
+      <div class="cert-name" id="certName">–</div>
+      <p class="cert-body" id="certBody">has successfully completed the quiz, demonstrating awareness of sustainable and mindful living practices.</p>
+      <div class="ring-wrap">
+        <svg width="110" height="110" viewBox="0 0 110 110">
+          <circle cx="55" cy="55" r="46" fill="none" stroke="#E8E0D0" stroke-width="8"/>
+          <circle cx="55" cy="55" r="46" fill="none" stroke="url(#rg)" stroke-width="8"
+            stroke-linecap="round" stroke-dasharray="289" id="ringCircle" stroke-dashoffset="289"/>
+          <defs>
+            <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#1E3048"/><stop offset="100%" stop-color="#C9A227"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="ring-inner">
+          <div class="ring-num" id="ringPct">0%</div>
+          <div class="ring-lbl">Score</div>
+        </div>
+      </div>
+      <div class="cert-score-strip">Score: <span class="cert-score-num" id="certScoreNum">0</span> / <span id="certTotal">0</span> pts</div>
+      <div class="cert-date" id="certDate"></div>
+      <div class="cert-divider"><span>🌉</span></div>
+      <div class="cert-actions">
+        <button class="btn-dl primary" onclick="downloadCert()">⬇ Download Certificate</button>
+        <button class="btn-dl outline" onclick="retryQuiz()">↺ Retake Quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── FEEDBACK ── -->
+<div class="feedback-wrap">
+  <div class="feedback-panel" id="feedbackPanel">
+    <div class="fb-status">
+      <div class="fb-icon" id="fbIcon"></div>
+      <div class="fb-title" id="fbTitle"></div>
+    </div>
+    <div class="fb-correct-row" id="fbCorrectRow" style="display:none">
+      <div class="fb-correct-label">Correct Answer(s)</div>
+      <div class="fb-correct-text" id="fbCorrectText"></div>
+    </div>
+    <div class="dyk-box">
+      <div class="dyk-label">💡 Did You Know?</div>
+      <div class="dyk-text" id="dykText">—</div>
+    </div>
+    <button class="btn-next" id="btnNext" onclick="nextQ()">Next Question →</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────
+let QUESTIONS=[], totalPoints=0, currentQ=0, score=0, answers=[];
+let userName='', userEmail='', userInstitution='';
+let timerInterval=null, timerSecs=30, DEFAULT_TIMER=30;
+let multiSelected=new Set();   // for multi-correct questions
+const LABELS=['A','B','C','D','E'];
+
+// ─────────────────────────────────────────────────────────────
+// BOOT
+// ─────────────────────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  if(!CONFIG.SCRIPT_URL||CONFIG.SCRIPT_URL==='YOUR_GOOGLE_SCRIPT_URL'){
+    showError('Admin: Please set your Google Apps Script URL in CONFIG.SCRIPT_URL.');
+    return;
+  }
+  fetchQuestions();
+});
+
+function fetchQuestions(){
+  fetch(CONFIG.SCRIPT_URL+'?action=getQuestions')
+    .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(data=>{
+      if(!data.questions||!data.questions.length) throw new Error('No questions found');
+      QUESTIONS=data.questions;
+      totalPoints=QUESTIONS.reduce((s,q)=>s+Number(q.points||10),0);
+      DEFAULT_TIMER=data.timerSeconds||30;
+      // Update stats panel
+      document.getElementById('statQs').textContent=QUESTIONS.length;
+      document.getElementById('statPts').textContent=totalPoints;
+      document.getElementById('statTimer').textContent=DEFAULT_TIMER+'s';
+      if(data.quizTitle) document.getElementById('ilTitle').innerHTML=data.quizTitle;
+      if(data.quizDesc)  document.getElementById('ilDesc').textContent=data.quizDesc;
+      switchScreen('loadingScreen','introScreen');
+    })
+    .catch(err=>showError(err.message));
+}
+
+function showError(msg){
+  document.getElementById('errorDetail').textContent=msg;
+  switchScreen('loadingScreen','errorScreen');
+}
+
+// ─────────────────────────────────────────────────────────────
+// INTRO → validate and start
+// ─────────────────────────────────────────────────────────────
+function startQuiz(){
+  userName=document.getElementById('userName').value.trim();
+  userEmail=document.getElementById('userEmail').value.trim();
+  userInstitution=document.getElementById('userInstitution').value.trim();
+  let ok=true;
+  function e(id,show){document.getElementById(id).style.display=show?'block':'none';}
+  if(!userName){e('errName',true);ok=false;}else e('errName',false);
+  if(!userEmail||!/^[^@]+@[^@]+\.[^@]+$/.test(userEmail)){e('errEmail',true);ok=false;}else e('errEmail',false);
+  if(!userInstitution){e('errInst',true);ok=false;}else e('errInst',false);
+  if(!ok)return;
+  switchScreen('introScreen','quizScreen');
+  loadQ();
+}
+
+// Also allow Enter key on last input to start quiz
+document.addEventListener('DOMContentLoaded',()=>{
+  ['userName','userEmail','userInstitution'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('keydown',e=>{if(e.key==='Enter')startQuiz();});
+  });
+});
+
+// ─────────────────────────────────────────────────────────────
+// QUESTION LOADING
+// ─────────────────────────────────────────────────────────────
+function loadQ(){
+  clearTimer();
+  multiSelected.clear();
+  const q=QUESTIONS[currentQ];
+  const isMulti=Array.isArray(q.correctIndexes)&&q.correctIndexes.length>1;
+
+  document.getElementById('qCounter').textContent='Question '+(currentQ+1)+' of '+QUESTIONS.length;
+  document.getElementById('liveScore').textContent=score;
+  document.getElementById('progressFill').style.width=((currentQ/QUESTIONS.length)*100)+'%';
+  document.getElementById('qCat').textContent=q.category||'General';
+  document.getElementById('qText').textContent=q.question;
+
+  // Type hint
+  const hint=document.getElementById('qTypeHint');
+  if(isMulti){
+    hint.textContent='✦ Multiple correct answers — select all that apply';
+    hint.className='q-type-hint multi';
+  } else {
+    hint.textContent='Select one correct answer';
+    hint.className='q-type-hint';
+  }
+
+  // Submit button
+  const submitBtn=document.getElementById('btnSubmitMulti');
+  submitBtn.style.display=isMulti?'block':'none';
+
+  // Options
+  const list=document.getElementById('optionsList');
+  list.innerHTML='';
+  q.options.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    if(isMulti){
+      btn.innerHTML='<span class="opt-label">'+LABELS[i]+'</span><span style="flex:1">'+opt+'</span><span class="opt-check"></span>';
+      btn.onclick=()=>toggleMulti(i,btn);
+    } else {
+      btn.innerHTML='<span class="opt-label">'+LABELS[i]+'</span><span>'+opt+'</span>';
+      btn.onclick=()=>pickSingle(i,btn,q);
+    }
+    btn.dataset.idx=i;
+    list.appendChild(btn);
+  });
+
+  // Timer
+  startTimer(q.timer||DEFAULT_TIMER, q, isMulti);
+}
+
+// ─────────────────────────────────────────────────────────────
+// TIMER
+// ─────────────────────────────────────────────────────────────
+function startTimer(secs, q, isMulti){
+  timerSecs=secs;
+  const ring=document.getElementById('timerRing');
+  const num=document.getElementById('timerNum');
+  const arc=document.getElementById('timerArc');
+  const circ=94.2;
+  ring.className='timer-ring';
+
+  function tick(){
+    num.textContent=timerSecs;
+    const progress=1-(timerSecs/secs);
+    arc.style.strokeDashoffset=circ*progress;
+    if(timerSecs<=5) ring.className='timer-ring warning';
+    if(timerSecs<=0){
+      clearTimer();
+      timeUp(q, isMulti);
+      return;
+    }
+    timerSecs--;
+  }
+  tick();
+  timerInterval=setInterval(tick,1000);
+}
+
+function clearTimer(){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+}
+
+function timeUp(q, isMulti){
+  // Disable all options
+  document.querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+  document.getElementById('btnSubmitMulti').disabled=true;
+
+  if(isMulti){
+    // Show all correct options
+    q.correctIndexes.forEach(ci=>{
+      document.querySelectorAll('.option-btn')[ci].classList.add('correct');
+    });
+    answers.push({q:q.question,selected:'(Time up)',correct:q.correctIndexes.map(ci=>q.options[ci]).join(', '),isCorrect:false,pts:0});
+    showFeedback('wrong',q,'⏱ Time\'s Up!','Select all correct answers next time.');
+  } else {
+    document.querySelectorAll('.option-btn')[q.correctIndex].classList.add('correct');
+    answers.push({q:q.question,selected:'(Time up)',correct:q.options[q.correctIndex],isCorrect:false,pts:0});
+    showFeedback('wrong',q,'⏱ Time\'s Up!',q.options[q.correctIndex]);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// SINGLE-CORRECT PICK
+// ─────────────────────────────────────────────────────────────
+function pickSingle(idx, btn, q){
+  clearTimer();
+  document.querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+  const correct=idx===q.correctIndex;
+  const pts=correct?Number(q.points||10):0;
+  if(correct) score+=pts;
+  answers.push({q:q.question,selected:q.options[idx],correct:q.options[q.correctIndex],isCorrect:correct,pts});
+  btn.classList.add(correct?'correct':'wrong');
+  if(!correct) document.querySelectorAll('.option-btn')[q.correctIndex].classList.add('correct');
+  if(correct) spawnParticles(btn);
+  if(correct){
+    showFeedback('correct',q,'🎉 Correct! +'+pts+' pts',null);
+  } else {
+    showFeedback('wrong',q,'Not quite!',q.options[q.correctIndex]);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// MULTI-CORRECT TOGGLE + SUBMIT
+// ─────────────────────────────────────────────────────────────
+function toggleMulti(idx, btn){
+  if(multiSelected.has(idx)){
+    multiSelected.delete(idx);
+    btn.classList.remove('selected');
+  } else {
+    multiSelected.add(idx);
+    btn.classList.add('selected');
+  }
+}
+
+function submitMulti(){
+  const q=QUESTIONS[currentQ];
+  clearTimer();
+  document.querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+  document.getElementById('btnSubmitMulti').style.display='none';
+
+  const correct=q.correctIndexes;
+  const selected=[...multiSelected].sort();
+  const correctSorted=[...correct].sort();
+  const isFullCorrect=JSON.stringify(selected)===JSON.stringify(correctSorted);
+  const pts=Number(q.points||10);
+
+  // Partial credit: score = (matching / total correct) * pts
+  const matching=selected.filter(i=>correct.includes(i)).length;
+  const wrongSelected=selected.filter(i=>!correct.includes(i)).length;
+  let earned=0;
+  if(isFullCorrect){
+    earned=pts;
+  } else if(matching>0&&wrongSelected===0){
+    earned=Math.round((matching/correct.length)*pts);
+  }
+  score+=earned;
+
+  // Highlight options
+  document.querySelectorAll('.option-btn').forEach(btn=>{
+    const i=parseInt(btn.dataset.idx);
+    if(correct.includes(i)) btn.classList.add('correct');
+    else if(selected.includes(i)) btn.classList.add('wrong');
+  });
+
+  const correctLabels=correct.map(i=>q.options[i]).join(', ');
+  answers.push({q:q.question,selected:selected.map(i=>q.options[i]).join(', '),correct:correctLabels,isCorrect:isFullCorrect,pts:earned});
+
+  if(earned>0) spawnParticles(document.querySelector('.option-btn.correct'));
+
+  if(isFullCorrect){
+    showFeedback('correct',q,'🎉 Perfect! +'+earned+' pts',null);
+  } else if(earned>0){
+    showFeedback('partial',q,'Partial Credit! +'+earned+' pts',correctLabels);
+  } else {
+    showFeedback('wrong',q,'Not quite!',correctLabels);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// FEEDBACK PANEL
+// ─────────────────────────────────────────────────────────────
+function showFeedback(type, q, title, correctAns){
+  const panel=document.getElementById('feedbackPanel');
+  panel.className='feedback-panel '+(type==='correct'?'correct-panel':type==='partial'?'partial-panel':'wrong-panel');
+  document.getElementById('fbIcon').className='fb-icon '+(type==='correct'?'c':type==='partial'?'p':'w');
+  document.getElementById('fbIcon').textContent=type==='correct'?'✓':type==='partial'?'◑':'✗';
+  document.getElementById('fbTitle').className='fb-title '+(type==='correct'?'c':type==='partial'?'p':'w');
+  document.getElementById('fbTitle').textContent=title;
+  const row=document.getElementById('fbCorrectRow');
+  if(correctAns){
+    row.style.display='block';
+    document.getElementById('fbCorrectText').textContent=correctAns;
+  } else {
+    row.style.display='none';
+  }
+  document.getElementById('dykText').textContent=q.tip||'Every mindful choice makes a difference!';
+  document.getElementById('btnNext').textContent=currentQ===QUESTIONS.length-1?'See My Certificate 🏆':'Next Question →';
+  setTimeout(()=>panel.classList.add('show'),80);
+}
+
+function nextQ(){
+  document.getElementById('feedbackPanel').classList.remove('show');
+  setTimeout(()=>{
+    currentQ++;
+    if(currentQ>=QUESTIONS.length) showCert();
+    else loadQ();
+  },380);
+}
+
+// ─────────────────────────────────────────────────────────────
+// CERTIFICATE
+// ─────────────────────────────────────────────────────────────
+function showCert(){
+  switchScreen('quizScreen','certScreen');
+  document.getElementById('certName').textContent=userName;
+  document.getElementById('certScoreNum').textContent=score;
+  document.getElementById('certTotal').textContent=totalPoints;
+  document.getElementById('certDate').textContent='Completed on '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const pct=Math.round((score/totalPoints)*100);
+  document.getElementById('ringPct').textContent=pct+'%';
+  setTimeout(()=>{
+    document.getElementById('ringCircle').style.transition='stroke-dashoffset 1.4s ease';
+    document.getElementById('ringCircle').style.strokeDashoffset=289-(pct/100)*289;
+  },300);
+  confetti();
+  saveToSheet();
+}
+
+function saveToSheet(){
+  toast('Saving your results…');
+  fetch(CONFIG.SCRIPT_URL,{
+    method:'POST',mode:'no-cors',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'saveResponse',timestamp:new Date().toISOString(),name:userName,email:userEmail,institution:userInstitution,score,total:totalPoints,pct:Math.round((score/totalPoints)*100),answers:JSON.stringify(answers)})
+  }).then(()=>toast('✓ Results saved!',2400)).catch(()=>toast('⚠ Could not save',2800));
+}
+
+function downloadCert(){
+  const pct=Math.round((score/totalPoints)*100);
+  const date=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const logoSrc=document.querySelector('.cert-logo').src;
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#F8F5EF;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:'Nunito',sans-serif;}
+.c{background:white;width:750px;padding:60px;text-align:center;border-radius:18px;border:2px solid #D6CCB8;position:relative;box-shadow:0 20px 60px rgba(30,48,72,.12);}
+.c::before{content:'';position:absolute;inset:10px;border:1.5px solid #E8E0D0;border-radius:10px;pointer-events:none;}
+.stripe{position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#1E3048,#C9A227,#1E3048);border-radius:18px 18px 0 0;}
+img{height:80px;margin-bottom:16px;}.presents{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#6B88A8;margin-bottom:6px;}
+.subtitle{font-family:'Libre Baskerville',serif;font-size:16px;font-style:italic;color:#4A6080;margin-bottom:20px;}
+.certify{font-size:13px;color:#aaa;margin-bottom:6px;}.name{font-family:'Libre Baskerville',serif;font-size:46px;font-weight:700;color:#1E3048;margin-bottom:16px;}
+.body{font-size:14px;color:#4A6080;line-height:1.7;max-width:500px;margin:0 auto 24px;}
+.score{display:inline-flex;align-items:center;gap:10px;background:#1E3048;color:white;padding:14px 32px;border-radius:99px;font-size:16px;font-weight:700;margin-bottom:12px;}
+.snum{font-family:'Libre Baskerville',serif;font-size:30px;font-weight:700;color:#E5BC45;}
+.date{font-size:12px;color:#bbb;margin-bottom:16px;}.footer{font-size:11px;color:#ccc;text-transform:uppercase;letter-spacing:.1em;margin-top:16px;}
+</style></head><body><div class="c"><div class="stripe"></div>
+<img src="${logoSrc}"><div class="presents">Bridge4Change</div>
+<div class="subtitle">Certificate of Completion</div><div class="certify">This certifies that</div>
+<div class="name">${userName}</div>
+<p class="body">has successfully completed the <strong>Mindful Living Quiz</strong>, demonstrating knowledge of sustainable and mindful living practices.</p>
+<div class="score">Score: <span class="snum">${score}</span> / ${totalPoints} pts &nbsp;|&nbsp; ${pct}%</div>
+<div class="date">Completed on ${date}</div>
+<div class="footer">🌉 Bridge4Change – Building Bridges for a Better Tomorrow</div>
+</div></body></html>`;
+  const blob=new Blob([html],{type:'text/html'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='B4C-Certificate-'+userName.replace(/\s+/g,'-')+'.html';
+  a.click();
+}
+
+function retryQuiz(){
+  currentQ=0;score=0;answers=[];multiSelected.clear();
+  document.getElementById('progressFill').style.width='0%';
+  switchScreen('certScreen','quizScreen');
+  loadQ();
+}
+
+// ─────────────────────────────────────────────────────────────
+// UTILS
+// ─────────────────────────────────────────────────────────────
+function switchScreen(from,to){
+  document.getElementById(from).classList.add('hidden');
+  document.getElementById(to).classList.remove('hidden');
+  document.getElementById('feedbackPanel').classList.remove('show');
+}
+function toast(msg,autohide){
+  document.getElementById('toastMsg').textContent=msg;
+  const t=document.getElementById('toast');t.classList.add('show');
+  if(autohide) setTimeout(()=>t.classList.remove('show'),autohide);
+}
+function spawnParticles(btn){
+  if(!btn)return;
+  const emojis=['🌱','✨','🌍','💧','🌿','⭐'];
+  const r=btn.getBoundingClientRect();
+  for(let i=0;i<7;i++){
+    const p=document.createElement('div');
+    p.className='particle';p.textContent=emojis[i%emojis.length];
+    p.style.left=(r.left+r.width/2)+'px';p.style.top=(r.top+r.height/2)+'px';
+    const angle=(i/7)*Math.PI*2,d=70+Math.random()*50;
+    p.style.setProperty('--tx',Math.cos(angle)*d+'px');
+    p.style.setProperty('--ty',Math.sin(angle)*d+'px');
+    p.style.animationDuration=(0.7+Math.random()*0.4)+'s';
+    document.body.appendChild(p);setTimeout(()=>p.remove(),1100);
+  }
+}
+function confetti(){
+  const colors=['#1E3048','#C9A227','#E5BC45','#2E7D52','#4A6080'];
+  for(let i=0;i<60;i++){
+    setTimeout(()=>{
+      const c=document.createElement('div');
+      c.className='confetti-piece';
+      c.style.left=Math.random()*100+'vw';
+      c.style.background=colors[Math.floor(Math.random()*colors.length)];
+      c.style.width=(6+Math.random()*8)+'px';c.style.height=(6+Math.random()*8)+'px';
+      c.style.borderRadius=Math.random()>.5?'50%':'2px';
+      c.style.animationDuration=(2+Math.random()*3)+'s';
+      c.style.animationDelay=Math.random()*.5+'s';
+      document.body.appendChild(c);setTimeout(()=>c.remove(),5000);
+    },i*50);
+  }
+}
+</script>
+</body>
+</html>
